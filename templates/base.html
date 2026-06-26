@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Deep Learning TP{% endblock %}</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+<style>
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1e2a3a;--bg4:#243040;
+  --accent:#3b82f6;--accent2:#60a5fa;--green:#10b981;--red:#ef4444;
+  --purple:#8b5cf6;--yellow:#f59e0b;--cyan:#06b6d4;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --border:#1e3a5f;--shadow:0 4px 24px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+/* ── Navigation ── */
+nav{background:rgba(10,14,26,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:100;padding:0 2rem}
+.nav-inner{max-width:1400px;margin:auto;display:flex;align-items:center;gap:1rem;height:60px}
+.nav-logo{font-size:1.1rem;font-weight:700;color:var(--accent2);text-decoration:none;margin-right:auto}
+.nav-logo span{color:var(--text2);font-weight:400;font-size:.9rem}
+
+/* ── Tab buttons ── */
+.tab-btn{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.2rem;
+  border:1px solid var(--border);border-radius:8px;background:var(--bg3);
+  color:var(--text2);text-decoration:none;font-size:.88rem;font-weight:500;
+  cursor:pointer;transition:all .25s;white-space:nowrap
+}
+.tab-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;
+               box-shadow:0 0 14px rgba(59,130,246,.45);transform:translateY(-1px)}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-btn .icon{font-size:1rem}
+
+/* ── Page wrapper ── */
+.page{max-width:1400px;margin:0 auto;padding:2rem}
+
+/* ── Section tabs (inner pages) ── */
+.section-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem;
+              background:var(--bg2);padding:.5rem;border-radius:12px;border:1px solid var(--border)}
+.sec-btn{padding:.5rem 1.1rem;border-radius:8px;border:1px solid transparent;
+         background:transparent;color:var(--text2);cursor:pointer;font-size:.86rem;
+         font-weight:500;transition:all .2s}
+.sec-btn:hover{background:var(--bg4);border-color:var(--border);color:var(--text)}
+.sec-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── Cards ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+      padding:1.5rem;box-shadow:var(--shadow)}
+.card-title{font-size:1rem;font-weight:600;color:var(--accent2);margin-bottom:1rem;
+            display:flex;align-items:center;gap:.5rem}
+.card-grid{display:grid;gap:1rem}
+.card-grid.cols2{grid-template-columns:1fr 1fr}
+.card-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.card-grid.cols4{grid-template-columns:repeat(4,1fr)}
+
+/* ── Stat boxes ── */
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+          padding:1.2rem;text-align:center}
+.stat-val{font-size:1.8rem;font-weight:700;color:var(--accent2)}
+.stat-lbl{font-size:.78rem;color:var(--text2);margin-top:.3rem}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{background:var(--bg3);color:var(--text2);padding:.75rem 1rem;text-align:left;font-weight:600;
+   border-bottom:1px solid var(--border)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:20px;font-size:.78rem;font-weight:600}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--accent2)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-yellow{background:rgba(245,158,11,.15);color:var(--yellow)}
+.badge-purple{background:rgba(139,92,246,.15);color:var(--purple)}
+
+/* ── Chart containers ── */
+.chart-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+           padding:1.5rem;position:relative}
+.chart-box canvas{max-height:320px}
+.chart-title{font-size:.92rem;font-weight:600;color:var(--text2);margin-bottom:1rem}
+.chart-note{font-size:.78rem;color:var(--text3);margin-top:.8rem;line-height:1.5}
+
+/* ── Form controls ── */
+.form-group{margin-bottom:1rem}
+.form-label{font-size:.82rem;color:var(--text2);margin-bottom:.4rem;display:block;font-weight:500}
+.form-control{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+              color:var(--text);padding:.6rem .9rem;font-size:.88rem;outline:none;
+              transition:border-color .2s}
+.form-control:focus{border-color:var(--accent)}
+select.form-control option{background:var(--bg3)}
+
+/* ── Buttons ── */
+.btn{padding:.65rem 1.5rem;border-radius:8px;border:none;cursor:pointer;
+     font-size:.9rem;font-weight:600;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#2563eb;box-shadow:0 0 16px rgba(59,130,246,.5)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#059669}
+
+/* ── Result box ── */
+.result-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+            padding:1.5rem;text-align:center;display:none}
+.result-box.show{display:block}
+.result-pred{font-size:1.4rem;font-weight:700;margin-bottom:.5rem}
+.result-conf{font-size:.9rem;color:var(--text2)}
+.prob-bar-wrap{margin-top:1rem;text-align:left}
+.prob-bar-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;font-size:.82rem}
+.prob-bar-lbl{width:120px;color:var(--text2);flex-shrink:0;text-align:right}
+.prob-bar-bg{flex:1;background:var(--bg4);border-radius:4px;height:10px;overflow:hidden}
+.prob-bar-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .5s}
+.prob-pct{width:42px;text-align:right;color:var(--text)}
+
+/* ── Confusion matrix ── */
+.cm-grid{display:inline-grid;gap:2px;font-size:.78rem}
+.cm-cell{width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+         border-radius:4px;font-weight:600}
+.cm-header{color:var(--text2);font-weight:500}
+
+/* ── Section panel ── */
+.sec-panel{display:none}
+.sec-panel.active{display:block}
+
+/* ── Hero ── */
+.hero{text-align:center;padding:3rem 1rem 2rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.hero h1{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--purple));
+         -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.7rem}
+.hero p{color:var(--text2);max-width:600px;margin:auto;font-size:1rem;line-height:1.7}
+.hero-tags{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.tag{padding:.3rem .8rem;border-radius:20px;font-size:.78rem;font-weight:500;
+     background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+
+/* ── Loader ── */
+.loader{display:inline-block;width:20px;height:20px;border:2px solid var(--border);
+        border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Interpretation box ── */
+.interp-box{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.25);
+            border-radius:10px;padding:1rem 1.2rem;margin-top:1rem;font-size:.84rem;
+            color:var(--text2);line-height:1.7}
+.interp-box strong{color:var(--accent2)}
+
+/* ── Draw canvas ── */
+#drawCanvas{background:#fff;border:2px solid var(--border);border-radius:10px;
+            cursor:crosshair;display:block;margin:auto;touch-action:none}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .card-grid.cols2,.card-grid.cols3,.card-grid.cols4{grid-template-columns:1fr}
+  .page{padding:1rem}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">🧠 Deep Learning TP <span>· DIPES 2 · 2025-2026</span></a>
+    <a href="/bank"    class="tab-btn {% if request.endpoint=='bank'    %}active{% endif %}"><span class="icon">🏦</span> Bank Marketing</a>
+    <a href="/fashion" class="tab-btn {% if request.endpoint=='fashion' %}active{% endif %}"><span class="icon">👗</span> Fashion MNIST</a>
+  </div>
+</nav>
+{% block content %}{% endblock %}
+<script>
+// Utility: fetch JSON
+async function fetchJSON(url){const r=await fetch(url);return r.json()}
+
+// Format number
+function fmt(n,dec=4){return typeof n==='number'?n.toFixed(dec):n}
+
+// Color scale for confusion matrix
+function cmColor(val,max){
+  const t=val/max;
+  return `rgba(59,130,246,${0.1+t*0.8})`
+}
+
+// Section switcher
+function initTabs(containerId, panels){
+  const btns=document.querySelectorAll(`#${containerId} .sec-btn`);
+  btns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      panels.forEach(p=>p.classList.remove('active'));
+      const target=document.getElementById(btn.dataset.target);
+      if(target)target.classList.add('active');
+    });
+  });
+}
+
+// Render confusion matrix (binary: 2x2)
+function renderCM2(canvasId, cm, labels=['Non','Oui']){
+  const ctx=document.getElementById(canvasId);
+  if(!ctx)return;
+  const flat=cm.flat(), max=Math.max(...flat);
+  const size=2, el=ctx.parentElement;
+  let html=`<div style="overflow:auto;text-align:center">`;
+  html+=`<table style="border-collapse:collapse;display:inline-block">`;
+  html+=`<tr><td></td>`;
+  labels.forEach(l=>html+=`<td style="padding:.4rem;font-size:.78rem;color:var(--text2);text-align:center"><b>Prédit ${l}</b></td>`);
+  html+=`</tr>`;
+  for(let i=0;i<2;i++){
+    html+=`<tr><td style="padding:.4rem;font-size:.78rem;color:var(--text2);white-space:nowrap"><b>Réel ${labels[i]}</b></td>`;
+    for(let j=0;j<2;j++){
+      const v=cm[i][j],bg=cmColor(v,max);
+      const col=(i===j)?'#10b981':'#ef4444';
+      html+=`<td style="width:80px;height:60px;background:${bg};border:1px solid var(--border);
+             border-radius:6px;text-align:center;font-size:.92rem;font-weight:700;color:${col}">
+             ${v.toLocaleString()}</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</table></div>`;
+  el.innerHTML=html;
+}
+
+// Render confusion matrix (multi-class: NxN)
+function renderCMN(containerId, cm, labels){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const N=cm.length,flat=cm.flat(),max=Math.max(...flat);
+  let html=`<div style="overflow:auto"><table style="border-collapse:collapse;font-size:.7rem">`;
+  html+=`<tr><td style="padding:.2rem"></td>`;
+  labels.forEach(l=>html+=`<td style="padding:.25rem .3rem;color:var(--text2);text-align:center;writing-mode:vertical-rl;height:70px">${l.substring(0,8)}</td>`);
+  html+=`</tr>`;
+  for(let i=0;i<N;i++){
+    html+=`<tr><td style="padding:.25rem .4rem;color:var(--text2);white-space:nowrap">${labels[i].substring(0,10)}</td>`;
+    for(let j=0;j<N;j++){
+      const v=cm[i][j],bg=cmColor(v,max);
+      const col=(i===j)?'#10b981':'var(--text2)';
+      html+=`<td style="width:42px;height:36px;background:${bg};border:1px solid rgba(30,58,95,.5);
+             text-align:center;font-size:.72rem;font-weight:${i===j?700:400};color:${col}">${v}</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</table></div>`;
+  el.innerHTML=html;
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

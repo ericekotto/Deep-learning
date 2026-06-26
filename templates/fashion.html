@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+{% block title %}Fashion MNIST — Deep Learning TP{% endblock %}
+{% block content %}
+<div class="page">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-size:1.5rem;font-weight:700;color:#a78bfa">👗 Fashion MNIST — Apprentissage Profond</h2>
+    <p style="color:var(--text2);margin-top:.4rem;font-size:.9rem">MLP vs LeNet-5 vs VGGNet · 70 000 images 28×28 · 10 classes équilibrées</p>
+  </div>
+
+  <div id="fashionTabs" class="section-tabs">
+    <button class="sec-btn active" data-target="fsec-desc">📋 Description</button>
+    <button class="sec-btn" data-target="fsec-graphs">📊 Graphiques &amp; Analyse</button>
+    <button class="sec-btn" data-target="fsec-perf">🏆 Performances</button>
+    <button class="sec-btn" data-target="fsec-simu">🎨 Simulation</button>
+  </div>
+
+  <!-- ══ DESCRIPTION ══ -->
+  <div id="fsec-desc" class="sec-panel active">
+    <div id="fdesc-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement...</p></div>
+    <div id="fdesc-content" style="display:none">
+
+      <!-- ── Bloc contexte Fashion MNIST ── -->
+      <div class="card" style="margin-bottom:1.5rem;border-left:4px solid #8b5cf6">
+        <div class="card-title" style="font-size:1.05rem;color:#a78bfa">👗 Contexte &amp; Présentation du Dataset Fashion MNIST</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+          <div>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85;margin-bottom:.8rem">
+              <strong style="color:var(--text)">Fashion MNIST</strong> a été créé en 2017 par
+              <strong style="color:var(--text)">Han Xiao, Kashif Rasul et Roland Vollgraf</strong>
+              de <strong style="color:var(--text)">Zalando Research</strong> (Berlin), l'un des plus grands
+              sites de mode en ligne d'Europe. Il a été conçu comme un remplacement direct du
+              <strong style="color:var(--text)">MNIST original</strong> (chiffres manuscrits), jugé trop simple
+              pour les algorithmes modernes — certains modèles atteignaient 99.7% d'accuracy dessus.
+            </p>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85;margin-bottom:.8rem">
+              Les images proviennent du <strong style="color:var(--text)">catalogue produits de Zalando</strong> :
+              chaque article a été photographié sur fond blanc, redimensionné en
+              <strong style="color:var(--text)">28×28 pixels en niveaux de gris</strong> et annoté
+              manuellement dans l'une des 10 catégories de vêtements et accessoires.
+            </p>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85">
+              Le dataset est disponible gratuitement sur <strong style="color:var(--text)">GitHub</strong>
+              et est téléchargeable via TensorFlow/Keras avec une seule ligne de code.
+              Il est devenu une référence incontournable en <strong style="color:var(--text)">Computer Vision</strong>
+              et dans l'enseignement du Deep Learning dans le monde entier.
+            </p>
+          </div>
+          <div>
+            <div style="background:var(--bg3);border-radius:10px;padding:1.1rem;margin-bottom:.8rem;border:1px solid var(--border)">
+              <div style="font-size:.82rem;font-weight:600;color:#a78bfa;margin-bottom:.6rem">📌 Informations clés</div>
+              <div style="font-size:.82rem;color:var(--text2);line-height:2.1">
+                <div>🗂 <strong style="color:var(--text)">Source :</strong> Zalando Research (GitHub)</div>
+                <div>📅 <strong style="color:var(--text)">Année :</strong> 2017 (Han Xiao et al.)</div>
+                <div>🌍 <strong style="color:var(--text)">Origine :</strong> Catalogue produits Zalando (Berlin)</div>
+                <div>🖼️ <strong style="color:var(--text)">Format :</strong> 28×28 pixels, niveaux de gris (0-255)</div>
+                <div>📊 <strong style="color:var(--text)">Total :</strong> 70 000 images (60K train + 10K test)</div>
+                <div>🏷️ <strong style="color:var(--text)">Classes :</strong> 10 catégories parfaitement équilibrées</div>
+                <div>⚖️ <strong style="color:var(--text)">Balance :</strong> 6 000 train + 1 000 test par classe</div>
+                <div>🎯 <strong style="color:var(--text)">Tâche :</strong> Classification multi-classes (10 classes)</div>
+              </div>
+            </div>
+            <div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.3);border-radius:10px;padding:1rem">
+              <div style="font-size:.82rem;font-weight:600;color:#a78bfa;margin-bottom:.5rem">💡 Pourquoi ce dataset est important ?</div>
+              <div style="font-size:.81rem;color:var(--text2);line-height:1.8">
+                Fashion MNIST est utilisé pour évaluer des architectures de
+                <strong style="color:var(--text)">réseaux de neurones convolutionnels (CNN)</strong> sur
+                un problème de vision réaliste. Il illustre les défis de la
+                <strong style="color:var(--text)">reconnaissance visuelle d'articles de mode</strong> :
+                une IA capable de classifier automatiquement des vêtements peut alimenter
+                des systèmes de <strong style="color:var(--text)">recommandation e-commerce</strong>,
+                de <strong style="color:var(--text)">gestion de stock</strong> et de
+                <strong style="color:var(--text)">recherche visuelle</strong> (trouver un vêtement par photo).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Description des 10 classes ── -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title" style="color:#a78bfa">🏷️ Description des 10 Classes</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>ID</th><th>Classe</th><th>Description</th><th>Défi de classification</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>👕 T-shirt/top</td><td>T-shirts, hauts, tops sans manches</td><td style="color:#f59e0b">Moyen — confondu avec Shirt et Pullover</td></tr>
+            <tr><td>1</td><td>👖 Trouser</td><td>Pantalons de toutes sortes</td><td style="color:#10b981">Facile — forme de deux jambes très distinctive</td></tr>
+            <tr><td>2</td><td>🧥 Pullover</td><td>Pulls, sweaters à col rond</td><td style="color:#f59e0b">Moyen — similaire à T-shirt et Coat</td></tr>
+            <tr><td>3</td><td>👗 Dress</td><td>Robes (courtes, longues, de soirée)</td><td style="color:#10b981">Facile — silhouette longue et évasée</td></tr>
+            <tr><td>4</td><td>🧥 Coat</td><td>Manteaux, vestes longues</td><td style="color:#f59e0b">Moyen — similaire à Pullover et Dress</td></tr>
+            <tr><td>5</td><td>👡 Sandal</td><td>Sandales, tongs, chaussures ouvertes</td><td style="color:#10b981">Facile — semelle fine et sangles distinctives</td></tr>
+            <tr><td>6</td><td>👔 Shirt</td><td>Chemises, chemisiers à col</td><td style="color:#ef4444">Difficile ⚠️ — très similaire à T-shirt et Pullover</td></tr>
+            <tr><td>7</td><td>👟 Sneaker</td><td>Baskets, chaussures de sport</td><td style="color:#10b981">Facile — semelle épaisse et forme reconnaissable</td></tr>
+            <tr><td>8</td><td>👜 Bag</td><td>Sacs, sacoches, pochettes</td><td style="color:#10b981">Facile — rectangulaire avec anse</td></tr>
+            <tr><td>9</td><td>👢 Ankle boot</td><td>Bottines, boots à tige haute</td><td style="color:#10b981">Facile — tige haute très caractéristique</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card-grid cols4" style="margin-bottom:1.5rem">
+        <div class="stat-box"><div class="stat-val" style="color:#a78bfa">70 000</div><div class="stat-lbl">Images totales</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#a78bfa">60 000</div><div class="stat-lbl">Train</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#a78bfa">10 000</div><div class="stat-lbl">Test</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:#a78bfa">10</div><div class="stat-lbl">Classes équilibrées</div></div>
+      </div>
+      <div class="card-grid cols2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title" style="color:#a78bfa">📖 Structure du dataset</div>
+          <p style="color:var(--text2);font-size:.88rem;line-height:1.8">
+            <strong style="color:var(--text)">Fashion MNIST</strong> suit exactement le même format que le MNIST original :
+            images <strong style="color:var(--text)">28×28 pixels en niveaux de gris</strong>,
+            10 classes, 70 000 images. Chaque pixel a une valeur entre 0 (noir) et 255 (blanc).
+            Avant l'entraînement, les valeurs sont <strong style="color:var(--text)">normalisées entre 0 et 1</strong>
+            en divisant par 255. Les classes sont <strong style="color:var(--text)">parfaitement équilibrées</strong>
+            (6 000 exemples par classe en train) → l'accuracy est une métrique fiable ici.
+          </p>
+          <div class="interp-box" style="margin-top:.8rem">
+            <strong>Métrique principale :</strong> Accuracy + Categorical Cross-Entropy.
+            Pas de déséquilibre → pas besoin d'AUC-ROC ou F1 spécifiques.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:#a78bfa">⚖️ Distribution des classes</div>
+          <div style="height:240px"><canvas id="fClassChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title" style="color:#a78bfa">🖼️ Exemples d'images par classe</div>
+        <div id="samplesGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem"></div>
+        <div class="interp-box" style="margin-top:1rem">
+          <strong>Défi :</strong> T-shirt, Pullover et Shirt sont visuellement très proches (forme rectangulaire, encolure similaire) → principal défi de classification.
+          Les CNN exploitent la localité spatiale pour capturer les motifs distinctifs là où le MLP échoue.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#a78bfa">🧠 Architectures comparées</div>
+        <div class="card-grid cols3">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.2rem">
+            <div style="font-weight:600;color:var(--text);margin-bottom:.5rem">📊 MLP</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.7">Flatten → Dense(256,ReLU) → Dropout(0.3) → Dense(128,ReLU) → Dropout(0.2) → Softmax(10)</div>
+            <div style="margin-top:.5rem"><span class="badge badge-yellow">~235K params</span></div>
+            <div class="interp-box" style="margin-top:.5rem">Pas d'invariance spatiale — traite chaque pixel indépendamment</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.2rem">
+            <div style="font-weight:600;color:var(--text);margin-bottom:.5rem">🔬 LeNet-5 (LeCun, 1998)</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.7">Conv2D(6,5×5) → AvgPool → Conv2D(16,5×5) → AvgPool → Dense(120) → Dense(84) → Softmax(10)</div>
+            <div style="margin-top:.5rem"><span class="badge badge-yellow">~62K params</span></div>
+            <div class="interp-box" style="margin-top:.5rem">Premier CNN historique — exploite la localité spatiale 2D</div>
+          </div>
+          <div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.3);border-radius:10px;padding:1.2rem">
+            <div style="font-weight:600;color:#c4b5fd;margin-bottom:.5rem">🚀 VGGNet ★ (Simonyan, 2014)</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.7">Conv2D(32,3×3) → MaxPool → Conv2D(64,3×3) → MaxPool → Dense(128) → Dropout(0.4) → Softmax(10)</div>
+            <div style="margin-top:.5rem"><span class="badge badge-green">~422K params</span></div>
+            <div class="interp-box" style="margin-top:.5rem">Filtres 3×3 empilés — meilleur compromis performance/complexité</div>
+          </div>
+        </div>
+        <div id="summaryBox" style="margin-top:1.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GRAPHIQUES ══ -->
+  <div id="fsec-graphs" class="sec-panel">
+    <div id="fgraph-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement...</p></div>
+    <div id="fgraph-content" style="display:none">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title" style="color:#a78bfa">📈 Courbes d'Apprentissage — Accuracy (Train vs Validation)</div>
+        <div class="card-grid cols3">
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">MLP</div><canvas id="mlpAccChart" style="max-height:200px"></canvas></div>
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">LeNet-5</div><canvas id="lenetAccChart" style="max-height:200px"></canvas></div>
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">VGGNet</div><canvas id="vggAccChart" style="max-height:200px"></canvas></div>
+        </div>
+        <div class="interp-box" style="margin-top:1rem">
+          <strong>Train/Val proches :</strong> pas de surapprentissage. VGGNet converge plus haut grâce à ses couches convolutionnelles 3×3 empilées.
+          MLP surprenamment compétitif sur ces images 28×28 basse résolution. LeNet-5 est limité par ses filtres 5×5 sous-optimaux.
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title" style="color:#a78bfa">📉 Courbes de Perte (Categorical Cross-Entropy)</div>
+        <div class="card-grid cols3">
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">MLP</div><canvas id="mlpLossChart" style="max-height:200px"></canvas></div>
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">LeNet-5</div><canvas id="lenetLossChart" style="max-height:200px"></canvas></div>
+          <div class="chart-box"><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem">VGGNet</div><canvas id="vggLossChart" style="max-height:200px"></canvas></div>
+        </div>
+        <div class="interp-box" style="margin-top:1rem">
+          <strong>Categorical Cross-Entropy :</strong> mesure la divergence entre la distribution prédite (softmax) et la vraie classe.
+          Une loss décroissante stable confirme l'apprentissage. VGGNet atteint la loss finale la plus faible.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#a78bfa">🎯 Précision par Classe — VGGNet (meilleur modèle)</div>
+        <div style="height:320px"><canvas id="perClassChart"></canvas></div>
+        <div class="interp-box">
+          <strong>Classes difficiles :</strong> Shirt (~50%) confondue avec T-shirt/top et Pullover — formes très similaires.
+          <strong>Classes faciles :</strong> Trouser (~96%), Sneaker (~96%), Bag (~96%) — formes très distinctives.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PERFORMANCES ══ -->
+  <div id="fsec-perf" class="sec-panel">
+    <div id="fperf-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement...</p></div>
+    <div id="fperf-content" style="display:none">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title" style="color:#a78bfa">🏆 Tableau Comparatif des 3 Architectures</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Architecture</th><th>Accuracy Test</th><th>Loss Test</th><th>Paramètres</th><th>Avantage principal</th></tr></thead>
+          <tbody id="fmodels-table"></tbody>
+        </table></div>
+        <div class="interp-box" style="margin-top:1rem">
+          <strong>VGGNet surpasse les autres :</strong> les filtres 3×3 empilés capturent mieux les caractéristiques locales.
+          LeNet-5 reste impressionnant pour sa taille (62K params). MLP compétitif mais aveugle à la structure spatiale 2D.
+        </div>
+      </div>
+      <div class="card-grid cols2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title" style="color:#a78bfa">📊 Accuracy comparative</div>
+          <div style="height:260px"><canvas id="fAccBarChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:#a78bfa">📦 Paramètres par modèle</div>
+          <div style="height:260px"><canvas id="fParamsChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#a78bfa">🔲 Matrices de Confusion — 10 classes</div>
+        <div class="card-grid cols3">
+          <div><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem;text-align:center">MLP</div><div id="cmMLP"></div></div>
+          <div><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem;text-align:center">LeNet-5</div><div id="cmLenet"></div></div>
+          <div><div style="font-size:.85rem;color:var(--text2);margin-bottom:.5rem;text-align:center">VGGNet ★</div><div id="cmVGG"></div></div>
+        </div>
+        <div class="interp-box" style="margin-top:1rem">
+          <strong>Lecture :</strong> Diagonale (vert) = bien classifiées. Hors-diagonale = confusions.
+          Colonnes T-shirt/Pullover/Shirt montrent les plus fortes confusions inter-classes dans tous les modèles.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIMULATION ══ -->
+  <div id="fsec-simu" class="sec-panel">
+    <div class="card-grid cols2">
+      <div class="card">
+        <div class="card-title" style="color:#a78bfa">🎨 Dessiner un vêtement</div>
+        <p style="color:var(--text2);font-size:.84rem;margin-bottom:1rem;line-height:1.6">
+          Dessinez un article de mode dans la zone ci-dessous (fond blanc, trait noir épais).
+          Le modèle <strong style="color:#a78bfa">VGGNet</strong> analysera votre dessin.
+        </p>
+        <div style="text-align:center;margin-bottom:1rem">
+          <canvas id="drawCanvas" width="280" height="280" style="background:#fff;border:2px solid var(--border);border-radius:10px;cursor:crosshair;touch-action:none"></canvas>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-primary" id="classifyBtn" onclick="predictFashion()" style="flex:1">🔮 Classifier</button>
+          <button class="btn" onclick="clearCanvas()" style="flex:1;background:var(--bg3);color:var(--text);border:1px solid var(--border)">🗑️ Effacer</button>
+        </div>
+        <div style="margin-top:.8rem">
+          <label class="form-label">Épaisseur du trait</label>
+          <input type="range" id="brushSize" min="8" max="40" value="18" style="width:100%;accent-color:var(--accent)">
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title" style="color:#a78bfa">📊 Résultat de Classification</div>
+          <div id="fashion-result-box" style="text-align:center;padding:2rem;color:var(--text2)">
+            Dessinez et cliquez sur "Classifier"
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:#a78bfa">💡 Conseils de dessin</div>
+          <div style="font-size:.83rem;color:var(--text2);line-height:1.9">
+            <div>👕 <strong>T-shirt :</strong> Rectangle + col en V ou rond, 2 manches courtes</div>
+            <div>👖 <strong>Trouser :</strong> Deux jambes parallèles (forme Y inversé)</div>
+            <div>🧥 <strong>Pullover/Coat :</strong> Rectangle avec manches longues</div>
+            <div>👗 <strong>Dress :</strong> Silhouette triangulaire allongée</div>
+            <div>👟 <strong>Sneaker :</strong> Semelle épaisse + tige basse</div>
+            <div>👢 <strong>Ankle boot :</strong> Tige haute + semelle</div>
+            <div>👜 <strong>Bag :</strong> Rectangle + anse au dessus</div>
+            <div>👡 <strong>Sandal :</strong> Semelle fine + sangles</div>
+            <div style="margin-top:.4rem;color:var(--text3)">⚠️ Fond blanc, dessin NOIR, centré et grand</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var CLASS_NAMES=['T-shirt/top','Trouser','Pullover','Dress','Coat','Sandal','Shirt','Sneaker','Bag','Ankle boot'];
+var CLASS_EMOJIS=['👕','👖','🧥','👗','🧥','👡','👔','👟','👜','👢'];
+var fashionDescLoaded=false, fashionGraphLoaded=false, fashionPerfLoaded=false;
+
+// ── Tabs ──
+document.querySelectorAll('#fashionTabs .sec-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('#fashionTabs .sec-btn').forEach(function(b){b.classList.remove('active');});
+    document.querySelectorAll('.sec-panel').forEach(function(p){p.classList.remove('active');});
+    btn.classList.add('active');
+    var t = btn.dataset.target;
+    var el = document.getElementById(t);
+    if(el) el.classList.add('active');
+    if(t==='fsec-desc'   && !fashionDescLoaded)  loadFashionDesc();
+    if(t==='fsec-graphs' && !fashionGraphLoaded) loadFashionGraphs();
+    if(t==='fsec-perf'   && !fashionPerfLoaded)  loadFashionPerf();
+  });
+});
+
+// ── DESCRIPTION ──
+function loadFashionDesc(){
+  fashionDescLoaded = true;
+  fetch('/api/fashion/dataset-info')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      document.getElementById('fdesc-loading').style.display='none';
+      document.getElementById('fdesc-content').style.display='block';
+
+      // Distribution chart
+      var dist = d.class_distribution || {};
+      var labels = Object.keys(dist);
+      var values = Object.values(dist);
+      new Chart(document.getElementById('fClassChart'),{
+        type:'bar',
+        data:{labels:labels,
+              datasets:[{data:values,backgroundColor:'rgba(139,92,246,.7)',borderRadius:6}]},
+        options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+                 plugins:{legend:{display:false}},
+                 scales:{x:{ticks:{color:'#94a3b8'}},
+                         y:{ticks:{color:'#94a3b8',font:{size:10}}}}}
+      });
+
+      // Samples grid
+      var grid = document.getElementById('samplesGrid');
+      var samples = d.samples || {};
+      CLASS_NAMES.forEach(function(name, i){
+        var b64 = samples[name];
+        if(!b64) return;
+        var div = document.createElement('div');
+        div.style.cssText='background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.8rem;text-align:center';
+        div.innerHTML =
+          '<img src="data:image/png;base64,'+b64+'" style="width:56px;height:56px;'+
+          'image-rendering:pixelated;filter:invert(1);display:block;margin:0 auto .4rem">'+
+          '<div style="font-size:.75rem;color:var(--text2)">'+CLASS_EMOJIS[i]+' '+name+'</div>';
+        grid.appendChild(div);
+      });
+
+      // Summary architectures
+      var results = {};
+      fetch('/api/fashion/results').then(function(r){return r.json();}).then(function(fr){
+        var html='<div class="card-title" style="color:#a78bfa">📋 Architecture summary() des réseaux</div>';
+        ['MLP','LeNet-5','VGGNet'].forEach(function(m){
+          var r = fr[m];
+          if(!r) return;
+          html+='<div style="margin-bottom:1rem"><b style="color:var(--accent2)">'+m+'</b>'+
+                ' — Acc='+((r.test_acc||0)*100).toFixed(2)+'%, Loss='+( r.test_loss||0)+
+                ', Params='+( r.params||0).toLocaleString()+'<br>'+
+                '<div style="font-size:.78rem;color:var(--text2)">'+r.architecture+'</div>'+
+                (r.summary?'<pre style="background:var(--bg4);border-radius:6px;padding:.6rem;font-size:.62rem;color:#94a3b8;overflow-x:auto;margin-top:.4rem;white-space:pre-wrap">'+r.summary.slice(0,800)+'...</pre>':'')+'</div>';
+        });
+        document.getElementById('summaryBox').innerHTML = html;
+      });
+    })
+    .catch(function(err){
+      document.getElementById('fdesc-loading').innerHTML='<p style="color:var(--red)">Erreur: '+err.message+'</p>';
+    });
+}
+
+// ── GRAPHIQUES ──
+function loadFashionGraphs(){
+  fashionGraphLoaded = true;
+  document.getElementById('fgraph-loading').style.display='none';
+  document.getElementById('fgraph-content').style.display='block';
+
+  Promise.all([
+    fetch('/api/fashion/results').then(function(r){return r.json();}),
+    fetch('/api/fashion/per-class').then(function(r){return r.json();})
+  ]).then(function(results){
+    var fr = results[0];
+    var perClass = results[1];
+
+    var chartOpts = {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},
+      scales:{
+        x:{ticks:{color:'#94a3b8',font:{size:9}}},
+        y:{min:0,max:1,ticks:{color:'#94a3b8',font:{size:9}}}
+      }
+    };
+
+    // Courbes accuracy
+    var modelMap = [['MLP','mlp'],['LeNet-5','lenet'],['VGGNet','vgg']];
+    modelMap.forEach(function(pair){
+      var mname=pair[0], key=pair[1];
+      var h = (fr[mname]||{}).history || {};
+      var acc  = h.accuracy     || [];
+      var vacc = h.val_accuracy || [];
+      var epochs = acc.map(function(_,i){return i+1;});
+      if(acc.length===0) return;
+      new Chart(document.getElementById(key+'AccChart'),{
+        type:'line',
+        data:{labels:epochs,datasets:[
+          {label:'Train',data:acc,borderColor:'#3b82f6',backgroundColor:'transparent',tension:.4,pointRadius:3},
+          {label:'Val', data:vacc,borderColor:'#10b981',backgroundColor:'transparent',tension:.4,pointRadius:3}
+        ]},
+        options:JSON.parse(JSON.stringify(chartOpts))
+      });
+      var loss = h.loss     || [];
+      var vloss= h.val_loss || [];
+      var lossOpts = JSON.parse(JSON.stringify(chartOpts));
+      delete lossOpts.scales.y.min; delete lossOpts.scales.y.max;
+      new Chart(document.getElementById(key+'LossChart'),{
+        type:'line',
+        data:{labels:epochs,datasets:[
+          {label:'Train',data:loss, borderColor:'#ef4444',backgroundColor:'transparent',tension:.4,pointRadius:3},
+          {label:'Val', data:vloss,borderColor:'#f59e0b',backgroundColor:'transparent',tension:.4,pointRadius:3}
+        ]},
+        options:lossOpts
+      });
+    });
+
+    // Précision par classe
+    var clsNames = Object.keys(perClass);
+    var clsVals  = Object.values(perClass).map(function(v){return v*100;});
+    new Chart(document.getElementById('perClassChart'),{
+      type:'bar',
+      data:{
+        labels:clsNames.map(function(k,i){return CLASS_EMOJIS[CLASS_NAMES.indexOf(k)]||'' +' '+k;}),
+        datasets:[{
+          data:clsVals,
+          backgroundColor:clsVals.map(function(v){
+            return v>=90?'rgba(16,185,129,.8)':v>=75?'rgba(59,130,246,.7)':'rgba(239,68,68,.7)';
+          }),
+          borderRadius:6
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+               plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:'#94a3b8',font:{size:11}}},
+                       y:{min:0,max:100,ticks:{color:'#94a3b8',callback:function(v){return v+'%';}}}}}
+    });
+  });
+}
+
+// ── PERFORMANCES ──
+function loadFashionPerf(){
+  fashionPerfLoaded = true;
+  fetch('/api/fashion/results').then(function(r){return r.json();}).then(function(d){
+    document.getElementById('fperf-loading').style.display='none';
+    document.getElementById('fperf-content').style.display='block';
+
+    var entries = Object.entries(d);
+    var best = entries.reduce(function(a,b){return a[1].test_acc>b[1].test_acc?a:b;})[0];
+    var descMap={
+      'MLP':'Simple, rapide, bon baseline sur données tabulaires',
+      'LeNet-5':'Pionnier CNN — très léger (62K params)',
+      'VGGNet':'Filtres 3×3 empilés — meilleure extraction de features'
+    };
+
+    document.getElementById('fmodels-table').innerHTML = entries.map(function(e){
+      var name=e[0], r=e[1], isBest=name===best;
+      return '<tr'+(isBest?' style="background:rgba(139,92,246,.08)"':'')+'>'+
+        '<td><b>'+name+'</b>'+(isBest?' 🏆':'')+'</td>'+
+        '<td><b style="color:'+(isBest?'#10b981':'inherit')+'">'+(( r.test_acc||0)*100).toFixed(2)+'%</b></td>'+
+        '<td>'+( r.test_loss||0).toFixed(4)+'</td>'+
+        '<td>'+( r.params||0).toLocaleString()+'</td>'+
+        '<td style="font-size:.82rem;color:var(--text2)">'+(descMap[name]||'')+'</td></tr>';
+    }).join('');
+
+    new Chart(document.getElementById('fAccBarChart'),{
+      type:'bar',
+      data:{labels:entries.map(function(e){return e[0];}),
+            datasets:[{data:entries.map(function(e){return e[1].test_acc*100;}),
+                       backgroundColor:entries.map(function(e){
+                         return e[0]===best?'rgba(16,185,129,.8)':'rgba(139,92,246,.7)';}),
+                       borderRadius:8}]},
+      options:{responsive:true,maintainAspectRatio:false,
+               plugins:{legend:{display:false}},
+               scales:{y:{min:75,max:100,ticks:{color:'#94a3b8',callback:function(v){return v+'%';}}},
+                       x:{ticks:{color:'#94a3b8'}}}}
+    });
+
+    new Chart(document.getElementById('fParamsChart'),{
+      type:'bar',
+      data:{labels:entries.map(function(e){return e[0];}),
+            datasets:[{data:entries.map(function(e){return e[1].params||0;}),
+                       backgroundColor:['rgba(59,130,246,.7)','rgba(245,158,11,.7)','rgba(139,92,246,.7)'],
+                       borderRadius:8}]},
+      options:{responsive:true,maintainAspectRatio:false,
+               plugins:{legend:{display:false}},
+               scales:{y:{ticks:{color:'#94a3b8',callback:function(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v;}}},
+                       x:{ticks:{color:'#94a3b8'}}}}
+    });
+
+    renderCMN('cmMLP',   d['MLP']     ? d['MLP'].cm     : [], CLASS_NAMES);
+    renderCMN('cmLenet', d['LeNet-5'] ? d['LeNet-5'].cm : [], CLASS_NAMES);
+    renderCMN('cmVGG',   d['VGGNet']  ? d['VGGNet'].cm  : [], CLASS_NAMES);
+  }).catch(function(err){
+    document.getElementById('fperf-loading').innerHTML='<p style="color:var(--red)">Erreur: '+err.message+'</p>';
+  });
+}
+
+// ── CANVAS DESSIN ──
+var canvas=document.getElementById('drawCanvas');
+var ctx=canvas.getContext('2d');
+var drawing=false;
+
+function initCanvas(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,280,280);}
+initCanvas();
+
+function getPos(e){
+  var r=canvas.getBoundingClientRect();
+  var sx=canvas.width/r.width, sy=canvas.height/r.height;
+  if(e.touches) return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+  return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};
+}
+canvas.addEventListener('mousedown',function(e){drawing=true;var p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+canvas.addEventListener('mousemove',function(e){
+  if(!drawing)return;
+  var p=getPos(e), sz=+document.getElementById('brushSize').value;
+  ctx.lineWidth=sz;ctx.lineCap='round';ctx.strokeStyle='#000';ctx.lineTo(p.x,p.y);ctx.stroke();
+});
+canvas.addEventListener('mouseup',function(){drawing=false;});
+canvas.addEventListener('mouseleave',function(){drawing=false;});
+canvas.addEventListener('touchstart',function(e){e.preventDefault();drawing=true;var p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+canvas.addEventListener('touchmove',function(e){
+  e.preventDefault();if(!drawing)return;
+  var p=getPos(e),sz=+document.getElementById('brushSize').value;
+  ctx.lineWidth=sz;ctx.lineCap='round';ctx.strokeStyle='#000';ctx.lineTo(p.x,p.y);ctx.stroke();
+},{passive:false});
+canvas.addEventListener('touchend',function(){drawing=false;});
+
+function clearCanvas(){
+  initCanvas();
+  document.getElementById('fashion-result-box').innerHTML='<div style="color:var(--text2)">Dessinez et cliquez sur "Classifier"</div>';
+}
+
+function predictFashion(){
+  var btn=document.getElementById('classifyBtn');
+  btn.disabled=true; btn.textContent='⏳...';
+  var img=canvas.toDataURL('image/png');
+  fetch('/api/fashion/predict',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({image:img})
+  }).then(function(r){return r.json();}).then(function(res){
+    btn.disabled=false; btn.textContent='🔮 Classifier';
+    var box=document.getElementById('fashion-result-box');
+    if(res.error){
+      box.innerHTML='<div style="color:var(--red);font-size:.85rem">Erreur: '+res.error+'</div>';
+      return;
+    }
+    var idx=CLASS_NAMES.indexOf(res.prediction);
+    var emoji=idx>=0?CLASS_EMOJIS[idx]:'🎽';
+    var probs=res.all_probs||{};
+    var sorted=Object.entries(probs).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+    var colors=['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444'];
+    box.innerHTML=
+      '<div style="font-size:2.5rem;margin-bottom:.3rem">'+emoji+'</div>'+
+      '<div style="font-size:1.2rem;font-weight:700;color:#a78bfa;margin-bottom:.2rem">'+res.prediction+'</div>'+
+      '<div style="font-size:.9rem;color:var(--text2);margin-bottom:1.2rem">'+
+      'Confiance : <strong style="color:var(--accent2)">'+res.confidence+'%</strong></div>'+
+      sorted.map(function(entry, i){
+        var cls=entry[0], pct=entry[1];
+        var ei=CLASS_NAMES.indexOf(cls);
+        var em=ei>=0?CLASS_EMOJIS[ei]:'';
+        return '<div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem;font-size:.82rem">'+
+          '<div style="width:90px;color:var(--text2);text-align:right;font-size:.75rem;white-space:nowrap;overflow:hidden">'+em+' '+cls+'</div>'+
+          '<div style="flex:1;background:var(--bg4);border-radius:4px;height:8px;overflow:hidden">'+
+          '<div style="width:'+pct+'%;height:100%;background:'+colors[i]+';transition:width .6s"></div></div>'+
+          '<div style="width:38px;text-align:right;color:var(--text);font-size:.75rem">'+pct.toFixed(1)+'%</div></div>';
+      }).join('');
+  }).catch(function(err){
+    btn.disabled=false; btn.textContent='🔮 Classifier';
+    document.getElementById('fashion-result-box').innerHTML=
+      '<div style="color:var(--red);font-size:.85rem">Erreur réseau: '+err.message+'</div>';
+  });
+}
+
+loadFashionDesc();
+</script>
+{% endblock %}

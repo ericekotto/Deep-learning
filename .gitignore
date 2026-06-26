@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.log
+
+# Fashion MNIST raw data (non nécessaire en production)
+data/fashion/train-images.gz
+data/fashion/train-labels.gz
+data/fashion/test-images.gz
+data/fashion/test-labels.gz
+
+# Anciens formats modèle
+models/fashion_model.keras
+models/fashion_model.h5

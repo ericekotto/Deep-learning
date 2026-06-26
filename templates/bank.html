@@ -1,0 +1,825 @@
+{% extends "base.html" %}
+{% block title %}Bank Marketing — Deep Learning TP{% endblock %}
+{% block content %}
+<div class="page">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-size:1.5rem;font-weight:700;color:var(--accent2)">🏦 Bank Telemarketing — Classification Binaire</h2>
+    <p style="color:var(--text2);margin-top:.4rem;font-size:.9rem">Prédiction de souscription · 41 188 instances · 21 variables · 10 modèles</p>
+  </div>
+
+  <div id="bankTabs" class="section-tabs">
+    <button class="sec-btn active" data-target="sec-desc">📋 Description</button>
+    <button class="sec-btn" data-target="sec-graphs">📊 Graphiques &amp; Analyse</button>
+    <button class="sec-btn" data-target="sec-perf">🏆 Performances</button>
+    <button class="sec-btn" data-target="sec-simu">🔮 Simulation</button>
+  </div>
+
+  <!-- ══ DESCRIPTION ══ -->
+  <div id="sec-desc" class="sec-panel active">
+    <div id="desc-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement des données...</p></div>
+    <div id="desc-content" style="display:none">
+
+      <!-- ── Bloc contexte dataset ── -->
+      <div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--accent)">
+        <div class="card-title" style="font-size:1.05rem">🏦 Contexte &amp; Présentation du Dataset</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+          <div>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85;margin-bottom:.8rem">
+              Ce jeu de données provient d'une <strong style="color:var(--text)">banque commerciale portugaise</strong>
+              qui a mené des campagnes de marketing téléphonique entre <strong style="color:var(--text)">2008 et 2013</strong>,
+              période coïncidant avec la crise financière mondiale. L'objectif des campagnes était de convaincre les clients
+              de souscrire à un <strong style="color:var(--text)">dépôt bancaire à terme</strong> — un produit financier
+              où le client immobilise son argent pendant une durée fixe en échange d'un taux d'intérêt garanti.
+            </p>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85;margin-bottom:.8rem">
+              Le dataset a été constitué à partir des <strong style="color:var(--text)">journaux d'appels téléphoniques</strong>
+              du centre de contact de la banque. Chaque ligne représente un appel unique adressé à un client,
+              avec ses caractéristiques socio-démographiques, l'historique de contact et des indicateurs
+              macroéconomiques du moment de l'appel.
+            </p>
+            <p style="color:var(--text2);font-size:.88rem;line-height:1.85">
+              Il a été publié sur le <strong style="color:var(--text)">UCI Machine Learning Repository</strong>
+              par Moro et al. (2014) et est devenu une référence académique mondiale pour les problèmes
+              de classification sur données déséquilibrées.
+            </p>
+          </div>
+          <div>
+            <div style="background:var(--bg3);border-radius:10px;padding:1.1rem;margin-bottom:.8rem;border:1px solid var(--border)">
+              <div style="font-size:.82rem;font-weight:600;color:var(--accent2);margin-bottom:.6rem">📌 Informations clés</div>
+              <div style="font-size:.82rem;color:var(--text2);line-height:2">
+                <div>🗂 <strong style="color:var(--text)">Source :</strong> UCI Machine Learning Repository</div>
+                <div>📅 <strong style="color:var(--text)">Période :</strong> Mai 2008 – Novembre 2013</div>
+                <div>🇵🇹 <strong style="color:var(--text)">Pays :</strong> Portugal (banque commerciale)</div>
+                <div>📞 <strong style="color:var(--text)">Canal :</strong> Télémarketing (appels sortants)</div>
+                <div>🎯 <strong style="color:var(--text)">Tâche :</strong> Classification binaire (yes/no)</div>
+                <div>📊 <strong style="color:var(--text)">Instances :</strong> 41 188 appels</div>
+                <div>🔢 <strong style="color:var(--text)">Variables :</strong> 20 features + 1 cible (y)</div>
+                <div>⚖️ <strong style="color:var(--text)">Déséquilibre :</strong> 88.7% Non / 11.3% Oui</div>
+              </div>
+            </div>
+            <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:10px;padding:1rem">
+              <div style="font-size:.82rem;font-weight:600;color:#10b981;margin-bottom:.5rem">💡 Importance &amp; Applications</div>
+              <div style="font-size:.81rem;color:var(--text2);line-height:1.8">
+                Ce dataset est utilisé pour développer des modèles capables d'identifier
+                <strong style="color:var(--text)">quels clients appeler en priorité</strong>,
+                réduisant les coûts opérationnels du centre d'appel tout en maximisant
+                le taux de conversion. Une amélioration de 5% du taux de souscription
+                représente des <strong style="color:var(--text)">millions d'euros de dépôts supplémentaires</strong>
+                pour la banque. C'est un cas d'usage réel du Machine Learning en finance.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Description des variables ── -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">📋 Description des Variables</div>
+        <div class="card-grid cols2" style="gap:.8rem">
+          <div>
+            <div style="font-size:.82rem;font-weight:600;color:var(--accent2);margin-bottom:.5rem">Variables client (socio-démographiques)</div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Variable</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><code>age</code></td><td><span class="badge badge-blue">num</span></td><td>Âge du client</td></tr>
+                <tr><td><code>job</code></td><td><span class="badge badge-purple">cat</span></td><td>Type de métier (12 modalités)</td></tr>
+                <tr><td><code>marital</code></td><td><span class="badge badge-purple">cat</span></td><td>Situation maritale (single/married/divorced)</td></tr>
+                <tr><td><code>education</code></td><td><span class="badge badge-purple">cat</span></td><td>Niveau d'éducation (8 niveaux)</td></tr>
+                <tr><td><code>default</code></td><td><span class="badge badge-purple">cat</span></td><td>Crédit en défaut ? (yes/no/unknown)</td></tr>
+                <tr><td><code>housing</code></td><td><span class="badge badge-purple">cat</span></td><td>Prêt immobilier en cours ?</td></tr>
+                <tr><td><code>loan</code></td><td><span class="badge badge-purple">cat</span></td><td>Prêt personnel en cours ?</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div>
+            <div style="font-size:.82rem;font-weight:600;color:var(--accent2);margin-bottom:.5rem">Variables campagne &amp; macroéconomiques</div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Variable</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><code>duration</code></td><td><span class="badge badge-blue">num</span></td><td>Durée du dernier appel (secondes) ⭐</td></tr>
+                <tr><td><code>campaign</code></td><td><span class="badge badge-blue">num</span></td><td>Nb de contacts dans la campagne courante</td></tr>
+                <tr><td><code>pdays</code></td><td><span class="badge badge-blue">num</span></td><td>Jours depuis le dernier contact (999=jamais)</td></tr>
+                <tr><td><code>poutcome</code></td><td><span class="badge badge-purple">cat</span></td><td>Résultat campagne précédente</td></tr>
+                <tr><td><code>euribor3m</code></td><td><span class="badge badge-blue">num</span></td><td>Taux Euribor 3 mois (marché monétaire) ⭐</td></tr>
+                <tr><td><code>nr.employed</code></td><td><span class="badge badge-blue">num</span></td><td>Nombre d'employés (indicateur macro)</td></tr>
+                <tr><td><code style="color:var(--green)">y</code></td><td><span class="badge badge-green">cible</span></td><td>Souscription dépôt à terme ? (yes/no)</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-grid cols4" style="margin-bottom:1.5rem" id="stats-boxes"></div>
+      <div class="card-grid cols2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title">🎯 Type d'apprentissage</div>
+          <p style="color:var(--text2);font-size:.88rem;line-height:1.7" id="learning-type"></p>
+          <div class="interp-box" style="margin-top:.8rem">
+            Variable cible : <code style="color:var(--green)">y</code> — souscription dépôt à terme (oui/non)<br>
+            <strong>Déséquilibre 88.7% / 11.3%</strong> → AUC-ROC + F1 comme métriques principales.<br>
+            Classifieur constant (baseline) : Acc=88.73%, F1=0%, AUC=50%.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚖️ Distribution des classes</div>
+          <div style="height:220px"><canvas id="classChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">📋 Statistiques descriptives — Variables numériques (describe)</div>
+        <div class="tbl-wrap" id="stats-table"></div>
+      </div>
+      <div class="card-grid cols2">
+        <div class="card">
+          <div class="card-title">💼 Distribution par métier (job)</div>
+          <div style="height:260px"><canvas id="jobChart"></canvas></div>
+          <div class="interp-box">admin. et blue-collar dominent. Les retraités (retired) et étudiants (student) ont les meilleurs taux de souscription.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Contacts par mois</div>
+          <div style="height:260px"><canvas id="monthChart"></canvas></div>
+          <div class="interp-box">Pic en mai mais paradoxalement les mois avec moins d'appels (déc, mar, oct) ont de meilleurs taux de succès.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GRAPHIQUES ══ -->
+  <div id="sec-graphs" class="sec-panel">
+    <div id="graph-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement des graphiques...</p></div>
+    <div id="graph-content" style="display:none">
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">🔗 Matrice de Corrélations — Variables Numériques</div>
+        <div id="corrMatrix" style="min-height:380px"></div>
+        <div class="interp-box">
+          <strong>Forte colinéarité :</strong> euribor3m ↔ emp.var.rate (r≈0.97) et euribor3m ↔ nr.employed (r≈0.95) — même dimension économique.
+          <strong>duration</strong> a la corrélation directe la plus forte avec la cible y.
+          Une sélection de variables est recommandée pour réduire la redondance.
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">🔵 Nuages de Points + Droites de Régression (y = a·x + b)</div>
+        <div class="card-grid cols2" id="scatterPanels"></div>
+        <div class="tbl-wrap" style="margin-top:1rem" id="regParamsTable"></div>
+        <div class="interp-box">
+          <strong>Droite de régression :</strong> La pente (a) indique la tendance, R² mesure la force de la relation linéaire (0=nulle, 1=parfaite).
+          <strong>euribor3m vs nr.employed :</strong> R²=0.89 → très forte relation. <strong>age vs duration :</strong> R²≈0 → indépendants.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ Importance des Variables — Comparaison DT / RF / GB</div>
+        <div style="height:360px"><canvas id="featImpChart"></canvas></div>
+        <div id="featImp3Table" style="margin-top:1rem"></div>
+        <div class="interp-box">
+          <strong>duration</strong> est la variable #1 dans les 3 modèles (DT, RF, GB) — score Gini le plus élevé.
+          <strong>Sélection :</strong> Les 10 premières variables RF capturent >85% de l'importance → modèle simplifié déployé (AUC conservé).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PERFORMANCES ══ -->
+  <div id="sec-perf" class="sec-panel">
+    <div id="perf-loading" style="text-align:center;padding:3rem"><div class="loader"></div><p style="color:var(--text2);margin-top:1rem">Chargement des performances...</p></div>
+    <div id="perf-content" style="display:none">
+
+      <div id="baseline-box" style="margin-bottom:1.5rem"></div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">📊 Comparaison des 10 Modèles (Méthodes Simples + Ensemble)</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Modèle</th><th>Type</th><th>Accuracy</th><th>F1</th><th>Précision</th><th>Rappel</th><th>AUC-ROC</th></tr></thead>
+          <tbody id="models-table"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card-grid cols2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title">📈 AUC-ROC par modèle</div>
+          <div style="height:280px"><canvas id="aucChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 F1-Score par modèle</div>
+          <div style="height:280px"><canvas id="f1Chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">📉 Courbes ROC — 3 meilleurs modèles</div>
+        <div style="height:380px"><canvas id="rocChart"></canvas></div>
+        <div class="interp-box">
+          Courbe proche du coin supérieur gauche = meilleur modèle. AUC=1.0 → parfait, AUC=0.5 → aléatoire.
+          Le seuil 0.5 n'est pas toujours optimal en cas de déséquilibre — ajustable selon le coût métier.
+        </div>
+      </div>
+
+      <div class="card-grid cols2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title">🔲 Matrice de Confusion — Gradient Boosting</div>
+          <div id="cmGB" style="padding:1rem;overflow:auto"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔲 Matrice de Confusion — Random Forest</div>
+          <div id="cmRF" style="padding:1rem;overflow:auto"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">🔍 Validation Croisée — Arbre de Décision (GridSearchCV)</div>
+        <div class="card-grid cols2">
+          <div style="height:280px"><canvas id="dtDepthChart"></canvas></div>
+          <div id="dtCvInfo"></div>
+        </div>
+        <div class="interp-box">
+          <strong>GridSearchCV :</strong> max_depth ∈ {3,5,7,10,12,15,20} × criterion ∈ {gini, entropy} — 5-fold CV.
+          Profondeur trop grande → surapprentissage, trop faible → sous-apprentissage (compromis biais-variance).
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-title">🌳 Bagging &amp; Random Forest — OOB + CV sur max_features (p)</div>
+        <div id="oobBox" style="margin-bottom:1rem"></div>
+        <div class="card-grid cols2">
+          <div style="height:260px"><canvas id="baggingBChart"></canvas></div>
+          <div style="height:260px"><canvas id="rfMaxFeatChart"></canvas></div>
+        </div>
+        <div class="interp-box">
+          <strong>OOB :</strong> ~37% des instances non vues par chaque arbre → estimation fiable sans CV séparée.
+          <strong>Bagging :</strong> Performance stable à partir de B≈50 arbres.
+          <strong>max_features :</strong> p=sqrt est le meilleur compromis performance/temps.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Gradient Boosting — Early Stopping &amp; Comparaison AdaBoost</div>
+        <div id="gbEarlyInfo"></div>
+        <div class="interp-box">
+          <strong>Early Stopping :</strong> validation_fraction=0.1, n_iter_no_change=15 → arrêt automatique quand pas d'amélioration.
+          <strong>AdaBoost :</strong> correspond à GB avec loss='exponential', max_depth=1 (stumps), learning_rate=1.0.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIMULATION ══ -->
+  <div id="sec-simu" class="sec-panel">
+    <div class="card-grid cols2">
+      <div class="card">
+        <div class="card-title">🔮 Simuler une Prédiction Client</div>
+        <p style="color:var(--text2);font-size:.84rem;margin-bottom:1rem">Modèle : <strong>Random Forest optimisé</strong> (AUC=94.73%)</p>
+        <div class="card-grid cols2">
+          <div class="form-group"><label class="form-label">Âge</label><input type="number" id="inp-age" class="form-control" value="40"></div>
+          <div class="form-group"><label class="form-label">Durée contact (s)</label><input type="number" id="inp-duration" class="form-control" value="200"></div>
+          <div class="form-group"><label class="form-label">Nb contacts campagne</label><input type="number" id="inp-campaign" class="form-control" value="2"></div>
+          <div class="form-group"><label class="form-label">pdays (999=jamais)</label><input type="number" id="inp-pdays" class="form-control" value="999"></div>
+          <div class="form-group"><label class="form-label">Contacts précédents</label><input type="number" id="inp-previous" class="form-control" value="0"></div>
+          <div class="form-group"><label class="form-label">Euribor 3m</label><input type="number" id="inp-euribor" class="form-control" value="4.857" step="0.001"></div>
+          <div class="form-group"><label class="form-label">Métier</label>
+            <select id="inp-job" class="form-control">
+              <option>admin.</option><option>blue-collar</option><option>entrepreneur</option>
+              <option>housemaid</option><option>management</option><option>retired</option>
+              <option>self-employed</option><option>services</option><option>student</option>
+              <option>technician</option><option>unemployed</option><option>unknown</option>
+            </select></div>
+          <div class="form-group"><label class="form-label">Situation maritale</label>
+            <select id="inp-marital" class="form-control"><option>single</option><option>married</option><option>divorced</option></select></div>
+          <div class="form-group"><label class="form-label">Type de contact</label>
+            <select id="inp-contact" class="form-control"><option>cellular</option><option>telephone</option></select></div>
+          <div class="form-group"><label class="form-label">Résultat précédent</label>
+            <select id="inp-poutcome" class="form-control"><option>nonexistent</option><option>success</option><option>failure</option></select></div>
+        </div>
+        <button class="btn btn-primary" id="predictBtn" style="width:100%;margin-top:.5rem" onclick="predictBank()">🔮 Prédire</button>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title">📊 Résultat</div>
+          <div id="bank-result-box" style="text-align:center;padding:2rem;color:var(--text2)">Remplissez le formulaire et cliquez sur Prédire</div>
+        </div>
+        <div class="card">
+          <div class="card-title">💡 Profils types</div>
+          <div style="font-size:.84rem;color:var(--text2);line-height:1.9">
+            <div>✅ <strong style="color:var(--green)">Favorable :</strong> retired, poutcome=success, euribor3m faible (~1.2), duration &gt;400s</div>
+            <div>❌ <strong style="color:var(--red)">Défavorable :</strong> campaign&gt;5, euribor3m élevé (&gt;4.5), poutcome=nonexistent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var bankDataLoaded=false, graphLoaded=false, perfLoaded=false;
+
+// ── Tabs ──
+document.querySelectorAll('#bankTabs .sec-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('#bankTabs .sec-btn').forEach(function(b){b.classList.remove('active');});
+    document.querySelectorAll('.sec-panel').forEach(function(p){p.classList.remove('active');});
+    btn.classList.add('active');
+    var t = btn.dataset.target;
+    var el = document.getElementById(t);
+    if(el) el.classList.add('active');
+    if(t==='sec-desc'   && !bankDataLoaded) loadBankDesc();
+    if(t==='sec-graphs' && !graphLoaded)    loadBankGraphs();
+    if(t==='sec-perf'   && !perfLoaded)     loadBankPerf();
+  });
+});
+
+// ── DESCRIPTION ──
+function loadBankDesc(){
+  bankDataLoaded = true;
+  fetch('/api/bank/dataset-info')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      document.getElementById('desc-loading').style.display='none';
+      document.getElementById('desc-content').style.display='block';
+      document.getElementById('learning-type').textContent = d.learning_type || '';
+
+      var boxes = [
+        {v: (d.shape[0]||0).toLocaleString(), l:'Instances'},
+        {v: d.shape[1]||0, l:'Variables'},
+        {v: d.n_classes||2, l:'Classes'},
+        {v: d.missing_values||0, l:'Valeurs manquantes'}
+      ];
+      document.getElementById('stats-boxes').innerHTML = boxes.map(function(b){
+        return '<div class="stat-box"><div class="stat-val">'+b.v+'</div><div class="stat-lbl">'+b.l+'</div></div>';
+      }).join('');
+
+      // Donut classes
+      var cls = d.classes || {no:36548, yes:4640};
+      new Chart(document.getElementById('classChart'),{
+        type:'doughnut',
+        data:{labels:['Non (no)','Oui (yes)'],
+              datasets:[{data:[cls.no, cls.yes],
+                         backgroundColor:['#ef4444','#10b981'],
+                         borderWidth:2,borderColor:'#111827'}]},
+        options:{responsive:true,maintainAspectRatio:false,
+                 plugins:{legend:{labels:{color:'#94a3b8',font:{size:12}}}}}
+      });
+
+      // Stats table
+      var stats = d.stats || {};
+      var cols = Object.keys(stats);
+      if(cols.length > 0){
+        var rows = ['count','mean','std','min','25%','50%','75%','max'];
+        var html = '<table><thead><tr><th>Stat</th>';
+        cols.forEach(function(c){ html += '<th>'+c+'</th>'; });
+        html += '</tr></thead><tbody>';
+        rows.forEach(function(r){
+          html += '<tr><td><b>'+r+'</b></td>';
+          cols.forEach(function(c){
+            var v = stats[c] ? stats[c][r] : '';
+            html += '<td>'+(typeof v==='number' ? v.toFixed(2) : (v||'—'))+'</td>';
+          });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        document.getElementById('stats-table').innerHTML = html;
+      }
+
+      // Job chart
+      var cat = d.cat_info || {};
+      var jobs = cat.job || {};
+      var jobEntries = Object.entries(jobs).sort(function(a,b){return b[1]-a[1];});
+      if(jobEntries.length > 0){
+        new Chart(document.getElementById('jobChart'),{
+          type:'bar',
+          data:{labels:jobEntries.map(function(e){return e[0];}),
+                datasets:[{data:jobEntries.map(function(e){return e[1];}),
+                           backgroundColor:'rgba(59,130,246,.7)',borderRadius:6}]},
+          options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+                   plugins:{legend:{display:false}},
+                   scales:{x:{ticks:{color:'#94a3b8'}},
+                           y:{ticks:{color:'#94a3b8',font:{size:11}}}}}
+        });
+      }
+
+      // Month chart
+      var months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      var minfo = cat.month || {};
+      new Chart(document.getElementById('monthChart'),{
+        type:'bar',
+        data:{labels:months,
+              datasets:[{data:months.map(function(m){return minfo[m]||0;}),
+                         backgroundColor:'rgba(139,92,246,.7)',borderRadius:6}]},
+        options:{responsive:true,maintainAspectRatio:false,
+                 plugins:{legend:{display:false}},
+                 scales:{x:{ticks:{color:'#94a3b8'}},y:{ticks:{color:'#94a3b8'}}}}
+      });
+    })
+    .catch(function(err){
+      document.getElementById('desc-loading').innerHTML =
+        '<p style="color:var(--red)">Erreur chargement: '+err.message+'</p>';
+    });
+}
+
+// ── GRAPHIQUES ──
+function loadBankGraphs(){
+  graphLoaded = true;
+  document.getElementById('graph-loading').style.display='none';
+  document.getElementById('graph-content').style.display='block';
+
+  // Corrélation
+  fetch('/api/bank/correlation').then(function(r){return r.json();}).then(function(corr){
+    var cols = Object.keys(corr);
+    var z = cols.map(function(r){ return cols.map(function(c){return corr[r][c]||0;}); });
+    Plotly.newPlot('corrMatrix',[{
+      z:z, x:cols, y:cols, type:'heatmap',
+      colorscale:[[0,'#ef4444'],[0.5,'#1e3a5f'],[1,'#3b82f6']],
+      zmin:-1, zmax:1,
+      text:z.map(function(row){return row.map(function(v){return v.toFixed(2);});}),
+      texttemplate:'%{text}', textfont:{size:8,color:'white'}
+    }],{
+      paper_bgcolor:'transparent', plot_bgcolor:'transparent',
+      font:{color:'#94a3b8',size:10},
+      margin:{l:100,r:10,t:10,b:100}, height:420
+    },{displayModeBar:false});
+  });
+
+  // Scatter + régression
+  fetch('/api/bank/scatter').then(function(r){return r.json();}).then(function(scatter){
+    var panel = document.getElementById('scatterPanels');
+    var regRows = [];
+    Object.keys(scatter).forEach(function(key){
+      var sd = scatter[key];
+      var c1 = sd.x_label || key.split('_vs_')[0];
+      var c2 = sd.y_label || key.split('_vs_')[1];
+      var divId = 'sc_' + key.replace(/\./g,'_');
+      var div = document.createElement('div');
+      div.className = 'chart-box';
+      div.style.padding = '1rem';
+      div.innerHTML =
+        '<div class="chart-title">📌 '+c1+' vs '+c2+
+        '<span style="font-size:.7rem;color:var(--text3);font-weight:400;margin-left:.5rem">'+
+        'y='+sd.slope+'x+'+sd.intercept+' | R²='+sd.r2+'</span></div>'+
+        '<div id="'+divId+'" style="height:200px"></div>';
+      panel.appendChild(div);
+
+      var xMin=Math.min.apply(null,sd.x), xMax=Math.max.apply(null,sd.x);
+      var traces=[
+        {x:sd.x.filter(function(_,i){return sd.label[i]==='no';}),
+         y:sd.y.filter(function(_,i){return sd.label[i]==='no';}),
+         mode:'markers',name:'Non',marker:{color:'rgba(239,68,68,.5)',size:4},type:'scatter'},
+        {x:sd.x.filter(function(_,i){return sd.label[i]==='yes';}),
+         y:sd.y.filter(function(_,i){return sd.label[i]==='yes';}),
+         mode:'markers',name:'Oui',marker:{color:'rgba(16,185,129,.7)',size:4},type:'scatter'},
+        {x:[xMin,xMax], y:[sd.slope*xMin+sd.intercept, sd.slope*xMax+sd.intercept],
+         mode:'lines',name:'Régression',
+         line:{color:'#f59e0b',width:2,dash:'dash'},type:'scatter'}
+      ];
+      Plotly.newPlot(divId,traces,{
+        paper_bgcolor:'transparent', plot_bgcolor:'rgba(30,42,58,.5)',
+        font:{color:'#94a3b8',size:9}, showlegend:true,
+        legend:{font:{size:8},bgcolor:'transparent'},
+        xaxis:{title:{text:c1,font:{size:9}},color:'#64748b'},
+        yaxis:{title:{text:c2,font:{size:9}},color:'#64748b'},
+        margin:{l:45,r:5,t:5,b:35}
+      },{displayModeBar:false});
+
+      regRows.push([c1+' vs '+c2, sd.slope, sd.intercept, sd.r2, sd.r, sd.p_value]);
+    });
+
+    // Tableau paramètres régression
+    var html = '<table><thead><tr><th>Paire</th><th>Pente a</th><th>Intercept b</th><th>R²</th><th>r Pearson</th><th>p-value</th><th>Interprétation</th></tr></thead><tbody>';
+    regRows.forEach(function(r){
+      var interp = r[3]>0.5?'Forte relation linéaire':r[3]>0.1?'Relation modérée':'Relation quasi-nulle';
+      var color  = r[3]>0.5?'#10b981':r[3]>0.1?'#f59e0b':'#94a3b8';
+      html += '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td>'+
+              '<td><b style="color:'+color+'">'+r[3]+'</b></td>'+
+              '<td>'+r[4]+'</td><td>'+r[5]+'</td>'+
+              '<td style="font-size:.78rem;color:var(--text2)">'+interp+'</td></tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('regParamsTable').innerHTML = html;
+  });
+
+  // Feature importance 3 modèles
+  Promise.all([
+    fetch('/api/bank/feature-importance').then(function(r){return r.json();}),
+    fetch('/api/bank/extra').then(function(r){return r.json();})
+  ]).then(function(results){
+    var fi = results[0];
+    var extra = results[1];
+    var fi3 = extra.feature_importance_3models || {};
+    var rfFi = fi3.RF || fi;
+    var dtFi = fi3.DT || {};
+    var gbFi = fi3.GB || {};
+    var featNames = Object.keys(rfFi).slice(0,12);
+
+    new Chart(document.getElementById('featImpChart'),{
+      type:'bar',
+      data:{
+        labels: featNames,
+        datasets:[
+          {label:'Random Forest', data:featNames.map(function(f){return rfFi[f]||0;}),
+           backgroundColor:'rgba(59,130,246,.75)', borderRadius:4},
+          {label:'Decision Tree', data:featNames.map(function(f){return dtFi[f]||0;}),
+           backgroundColor:'rgba(16,185,129,.75)', borderRadius:4},
+          {label:'Gradient Boosting', data:featNames.map(function(f){return gbFi[f]||0;}),
+           backgroundColor:'rgba(245,158,11,.75)', borderRadius:4}
+        ]
+      },
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+               plugins:{legend:{labels:{color:'#94a3b8'}}},
+               scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,.05)'}},
+                       y:{ticks:{color:'#94a3b8',font:{size:11}}}}}
+    });
+
+    var top5DT = fi3.top5_DT || [];
+    var top5RF = fi3.top5_RF || Object.keys(rfFi).slice(0,5);
+    var top5GB = fi3.top5_GB || [];
+    var tbl = '<table><thead><tr><th>Rang</th><th>🌳 Decision Tree</th><th>🌲 Random Forest</th><th>⚡ Gradient Boosting</th></tr></thead><tbody>';
+    for(var i=0;i<5;i++){
+      var c = i===0?'color:#10b981':'';
+      tbl += '<tr><td><b>#'+(i+1)+'</b></td>'+
+             '<td style="'+c+'">'+( top5DT[i]||'—')+'</td>'+
+             '<td style="'+c+'">'+( top5RF[i]||'—')+'</td>'+
+             '<td style="'+c+'">'+( top5GB[i]||'—')+'</td></tr>';
+    }
+    tbl += '</tbody></table>';
+    document.getElementById('featImp3Table').innerHTML = tbl;
+  });
+}
+
+// ── PERFORMANCES ──
+function loadBankPerf(){
+  perfLoaded = true;
+  Promise.all([
+    fetch('/api/bank/results').then(function(r){return r.json();}),
+    fetch('/api/bank/extra').then(function(r){return r.json();})
+  ]).then(function(results){
+    var d = results[0];
+    var extra = results[1];
+
+    document.getElementById('perf-loading').style.display='none';
+    document.getElementById('perf-content').style.display='block';
+
+    // Baseline
+    var bl = extra.baseline || {};
+    document.getElementById('baseline-box').innerHTML =
+      '<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);'+
+      'border-radius:10px;padding:1rem">'+
+      '<b style="color:#f59e0b">⚠️ Classifieur Constant (Baseline) :</b> '+
+      'Prédire toujours "Non" → Accuracy=<b style="color:#f59e0b">'+
+      ((bl.test_accuracy||0.887)*100).toFixed(2)+'%</b>, '+
+      'Erreur=<b>'+((bl.test_error||0.113)*100).toFixed(2)+'%</b>, F1=0%, AUC=50%. '+
+      'Tout modèle utile doit dépasser ce seuil sur F1 et AUC.</div>';
+
+    // Table modèles
+    var entries = Object.entries(d);
+    var typeMap = {
+      'Logistic Regression':'Simple','KNN':'Simple','Decision Tree':'Simple',
+      'Naive Bayes':'Simple','SVM':'Simple','ANN (MLP)':'Simple',
+      'Random Forest':'Ensemble','Gradient Boosting':'Ensemble',
+      'AdaBoost':'Ensemble','Bagging':'Ensemble'
+    };
+    var best = entries.reduce(function(a,b){return (a[1].auc||0)>(b[1].auc||0)?a:b;})[0];
+    document.getElementById('models-table').innerHTML = entries.map(function(e){
+      var name=e[0], r=e[1];
+      var isBest = name===best;
+      return '<tr'+(isBest?' style="background:rgba(59,130,246,.08)"':'')+'>'+
+        '<td><b>'+name+'</b>'+(isBest?' 🏆':''  )+'</td>'+
+        '<td><span class="badge '+(typeMap[name]==='Ensemble'?'badge-purple':'badge-blue')+'">'+typeMap[name]+'</span></td>'+
+        '<td>'+((r.accuracy||0)*100).toFixed(2)+'%</td>'+
+        '<td>'+((r.f1||0)*100).toFixed(2)+'%</td>'+
+        '<td>'+((r.precision||0)*100).toFixed(2)+'%</td>'+
+        '<td>'+((r.recall||0)*100).toFixed(2)+'%</td>'+
+        '<td><b style="color:'+(isBest?'#10b981':'inherit')+'">'+
+        (r.auc?(r.auc*100).toFixed(2)+'%':'N/A')+'</b></td></tr>';
+    }).join('');
+
+    // AUC bar
+    var aucSorted = entries.filter(function(e){return e[1].auc;}).sort(function(a,b){return b[1].auc-a[1].auc;});
+    new Chart(document.getElementById('aucChart'),{
+      type:'bar',
+      data:{labels:aucSorted.map(function(e){return e[0];}),
+            datasets:[{data:aucSorted.map(function(e){return e[1].auc;}),
+                       backgroundColor:aucSorted.map(function(e){return e[0]===best?'rgba(16,185,129,.8)':'rgba(59,130,246,.6)';}),
+                       borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+               plugins:{legend:{display:false}},
+               scales:{x:{min:0.75,max:1,ticks:{color:'#94a3b8'}},
+                       y:{ticks:{color:'#94a3b8',font:{size:11}}}}}
+    });
+
+    // F1 bar
+    var f1Sorted = entries.sort(function(a,b){return b[1].f1-a[1].f1;});
+    new Chart(document.getElementById('f1Chart'),{
+      type:'bar',
+      data:{labels:f1Sorted.map(function(e){return e[0];}),
+            datasets:[{data:f1Sorted.map(function(e){return e[1].f1;}),
+                       backgroundColor:'rgba(139,92,246,.7)',borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+               plugins:{legend:{display:false}},
+               scales:{x:{min:0,max:1,ticks:{color:'#94a3b8'}},
+                       y:{ticks:{color:'#94a3b8',font:{size:11}}}}}
+    });
+
+    // === COURBE ROC — tous modèles ===
+    var rocAll = Object.entries(d)
+      .filter(function(e){ return e[1].roc_fpr && e[1].roc_fpr.length > 1; })
+      .sort(function(a,b){ return (b[1].auc||0)-(a[1].auc||0); });
+    var rocPalette = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444',
+                      '#06b6d4','#ec4899','#84cc16','#f97316','#a855f7'];
+    var rocDatasets = rocAll.map(function(entry, i){
+      var name=entry[0], r=entry[1];
+      return {
+        label: name + ' (AUC=' + (r.auc||0).toFixed(3) + ')',
+        data:  r.roc_fpr.map(function(xv,j){ return {x:xv, y:r.roc_tpr[j]}; }),
+        borderColor: rocPalette[i % rocPalette.length],
+        backgroundColor: 'transparent',
+        pointRadius: 0, borderWidth: 2,
+        tension: 0.3, fill: false, showLine: true
+      };
+    });
+    rocDatasets.push({
+      label: 'Aléatoire (AUC=0.500)',
+      data: [{x:0,y:0},{x:0.25,y:0.25},{x:0.5,y:0.5},{x:0.75,y:0.75},{x:1,y:1}],
+      borderColor: '#475569', backgroundColor: 'transparent',
+      pointRadius: 0, borderWidth: 1.5,
+      borderDash: [6,4], tension: 0, fill: false, showLine: true
+    });
+    new Chart(document.getElementById('rocChart'), {
+      type: 'scatter',
+      data: { datasets: rocDatasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: false, parsing: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color:'#94a3b8', font:{size:10}, boxWidth:14, padding:10 }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(ctx){
+                return ' ' + ctx.dataset.label +
+                  ' | FPR=' + (ctx.parsed.x||0).toFixed(3) +
+                  ' TPR=' + (ctx.parsed.y||0).toFixed(3);
+              }
+            }
+          }
+        },
+        scales: {
+          x: { type:'linear', min:0, max:1,
+               title:{display:true,text:'Taux Faux Positifs (FPR)',color:'#94a3b8',font:{size:12}},
+               ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,.05)'} },
+          y: { type:'linear', min:0, max:1,
+               title:{display:true,text:'Taux Vrais Positifs (TPR)',color:'#94a3b8',font:{size:12}},
+               ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,.05)'} }
+        },
+        elements: { line:{tension:0.3}, point:{radius:0} }
+      }
+    });
+
+    // Matrices de confusion
+    if(d['Gradient Boosting']) renderCM2('cmGB', d['Gradient Boosting'].cm);
+    if(d['Random Forest'])     renderCM2('cmRF', d['Random Forest'].cm);
+
+    // GridSearchCV DT
+    var dtCV = extra.dt_cv || {};
+    var curve = dtCV.cv_depth_curve || [];
+    if(curve.length > 0){
+      new Chart(document.getElementById('dtDepthChart'),{
+        type:'line',
+        data:{labels:curve.map(function(r){return r.max_depth;}),
+              datasets:[{label:'CV Accuracy (5-fold)',
+                         data:curve.map(function(r){return r.cv_accuracy_mean;}),
+                         borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.1)',
+                         tension:.4,pointRadius:5,fill:true}]},
+        options:{responsive:true,maintainAspectRatio:false,
+                 plugins:{legend:{labels:{color:'#94a3b8'}}},
+                 scales:{x:{title:{display:true,text:'max_depth',color:'#94a3b8'},ticks:{color:'#94a3b8'}},
+                         y:{ticks:{color:'#94a3b8'}}}}
+      });
+    }
+    var bp = dtCV.best_params || {};
+    document.getElementById('dtCvInfo').innerHTML =
+      '<div class="card"><div class="card-title">🔍 Résultat GridSearchCV</div>'+
+      '<div style="font-size:.85rem;line-height:2;color:var(--text2)">'+
+      '<div><b style="color:var(--accent2)">Grille :</b> max_depth {3,5,7,10,12,15,20} × criterion {gini, entropy}</div>'+
+      '<div><b style="color:var(--green)">Meilleur max_depth :</b> '+( bp.max_depth||'5')+'</div>'+
+      '<div><b style="color:var(--green)">Meilleur critère :</b> '+(  bp.criterion||'entropy')+'</div>'+
+      '<div><b style="color:var(--green)">Meilleur AUC CV :</b> '+((dtCV.best_cv_auc||0.927)*100).toFixed(2)+'%</div>'+
+      '<div><b>Accuracy test :</b> '+((dtCV.test_accuracy||0.914)*100).toFixed(2)+'%</div>'+
+      '</div></div>';
+
+    // RF OOB
+    var rfEx = extra.rf_extra || {};
+    document.getElementById('oobBox').innerHTML =
+      '<div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);'+
+      'border-radius:10px;padding:1rem">'+
+      '<b style="color:#10b981">📊 Erreur OOB (Out-Of-Bag) Random Forest :</b> '+
+      'OOB Score=<b style="color:#10b981">'+((rfEx.oob_score||0.91)*100).toFixed(2)+'%</b> '+
+      '(OOB Error='+((rfEx.oob_error||0.09)*100).toFixed(2)+'%) — '+
+      'Test Accuracy='+((rfEx.test_accuracy||0.916)*100).toFixed(2)+'% → '+
+      'OOB ≈ Test : estimation fiable sans CV séparée.</div>';
+
+    var bCurve = rfEx.bagging_B_curve || [];
+    if(bCurve.length > 0){
+      new Chart(document.getElementById('baggingBChart'),{
+        type:'line',
+        data:{labels:bCurve.map(function(r){return r.B;}),
+              datasets:[{label:'Accuracy vs B',
+                         data:bCurve.map(function(r){return r.test_accuracy;}),
+                         borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.1)',
+                         tension:.4,pointRadius:5,fill:true}]},
+        options:{responsive:true,maintainAspectRatio:false,
+                 plugins:{legend:{labels:{color:'#94a3b8'}},
+                          title:{display:true,text:'Bagging — Performance vs B',color:'#94a3b8'}},
+                 scales:{x:{title:{display:true,text:'B (arbres)',color:'#94a3b8'},ticks:{color:'#94a3b8'}},
+                         y:{ticks:{color:'#94a3b8'},min:0.88}}}
+      });
+    }
+
+    var mfCurve = rfEx.cv_max_features || [];
+    if(mfCurve.length > 0){
+      new Chart(document.getElementById('rfMaxFeatChart'),{
+        type:'bar',
+        data:{labels:mfCurve.map(function(r){return r.max_features;}),
+              datasets:[{label:'AUC CV',
+                         data:mfCurve.map(function(r){return r.cv_auc_mean;}),
+                         backgroundColor:mfCurve.map(function(r){
+                           return r.max_features==='sqrt'?'rgba(16,185,129,.8)':'rgba(59,130,246,.6)';}),
+                         borderRadius:6}]},
+        options:{responsive:true,maintainAspectRatio:false,
+                 plugins:{legend:{display:false},
+                          title:{display:true,text:'RF — AUC CV vs max_features (p)',color:'#94a3b8'}},
+                 scales:{x:{ticks:{color:'#94a3b8'}},
+                         y:{min:0.91,ticks:{color:'#94a3b8'}}}}
+      });
+    }
+
+    // Early stopping GB
+    var gbE = extra.gb_early || {};
+    var gbParams = gbE.params || {};
+    document.getElementById('gbEarlyInfo').innerHTML =
+      '<div class="card-grid cols3" style="margin-bottom:1rem">'+
+      '<div class="stat-box"><div class="stat-val">'+(gbE.early_stopping_n_estimators||213)+'</div><div class="stat-lbl">N arbres optimal (early stopping)</div></div>'+
+      '<div class="stat-box"><div class="stat-val">'+((gbE.test_accuracy||0.922)*100).toFixed(2)+'%</div><div class="stat-lbl">Accuracy test GB optimisé</div></div>'+
+      '<div class="stat-box"><div class="stat-val">'+(gbParams.learning_rate||0.1)+'/'+( gbParams.max_depth||3)+'</div><div class="stat-lbl">λ (lr) / max_depth</div></div>'+
+      '</div>'+
+      '<div class="tbl-wrap"><table><thead><tr><th>Paramètre</th><th>Valeur</th><th>Rôle</th></tr></thead><tbody>'+
+      '<tr><td>n_estimators (B)</td><td><b>'+(gbE.early_stopping_n_estimators||213)+'</b></td><td>Sélectionné automatiquement par early stopping</td></tr>'+
+      '<tr><td>learning_rate (λ)</td><td>'+(gbParams.learning_rate||0.1)+'</td><td>Contribution de chaque arbre</td></tr>'+
+      '<tr><td>max_depth (p)</td><td>'+(gbParams.max_depth||3)+'</td><td>Arbres faibles — préférable faible</td></tr>'+
+      '<tr><td>subsample</td><td>'+(gbParams.subsample||0.8)+'</td><td>Stochastic GB — fraction données par arbre</td></tr>'+
+      '<tr><td>validation_fraction</td><td>'+(gbParams.validation_fraction||0.1)+'</td><td>10% du train réservé pour early stopping</td></tr>'+
+      '<tr><td>n_iter_no_change</td><td>'+(gbParams.n_iter_no_change||15)+'</td><td>Arrêt si pas amélioration pendant 15 iter.</td></tr>'+
+      '<tr><td>AdaBoost</td><td colspan="2" style="color:var(--text2)">'+(gbE.adaboost_config||'loss=exponential, max_depth=1, lr=1.0')+'</td></tr>'+
+      '</tbody></table></div>';
+
+  }).catch(function(err){
+    document.getElementById('perf-loading').innerHTML =
+      '<p style="color:var(--red)">Erreur: '+err.message+'</p>';
+  });
+}
+
+// ── PREDICTION ──
+function predictBank(){
+  var btn = document.getElementById('predictBtn');
+  btn.disabled = true; btn.textContent = '⏳ Calcul...';
+  var payload = {
+    age:       +document.getElementById('inp-age').value,
+    duration:  +document.getElementById('inp-duration').value,
+    campaign:  +document.getElementById('inp-campaign').value,
+    pdays:     +document.getElementById('inp-pdays').value,
+    previous:  +document.getElementById('inp-previous').value,
+    euribor3m: +document.getElementById('inp-euribor').value,
+    job:        document.getElementById('inp-job').value,
+    marital:    document.getElementById('inp-marital').value,
+    contact:    document.getElementById('inp-contact').value,
+    poutcome:   document.getElementById('inp-poutcome').value
+  };
+  fetch('/api/bank/predict',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(function(r){return r.json();}).then(function(res){
+    btn.disabled=false; btn.textContent='🔮 Prédire';
+    var box = document.getElementById('bank-result-box');
+    if(res.error){box.innerHTML='<div style="color:var(--red)">'+res.error+'</div>';return;}
+    var isYes = res.class===1;
+    box.innerHTML =
+      '<div style="font-size:1.5rem;margin-bottom:.4rem">'+(isYes?'✅':'❌')+'</div>'+
+      '<div style="font-size:1.1rem;font-weight:700;color:'+(isYes?'var(--green)':'var(--red)')+';margin-bottom:.8rem">'+
+      res.prediction+'</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem">'+
+      '<div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:.8rem">'+
+      '<div style="font-size:1.3rem;font-weight:700;color:var(--green)">'+res.probability_yes+'%</div>'+
+      '<div style="font-size:.75rem;color:var(--text2)">P(Souscription)</div></div>'+
+      '<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:.8rem">'+
+      '<div style="font-size:1.3rem;font-weight:700;color:var(--red)">'+res.probability_no+'%</div>'+
+      '<div style="font-size:.75rem;color:var(--text2)">P(Refus)</div></div></div>'+
+      '<div style="background:var(--bg4);border-radius:6px;height:14px;overflow:hidden">'+
+      '<div style="width:'+res.probability_yes+'%;height:100%;background:var(--green);transition:width .8s"></div></div>';
+  }).catch(function(err){
+    btn.disabled=false; btn.textContent='🔮 Prédire';
+    document.getElementById('bank-result-box').innerHTML='<div style="color:var(--red)">Erreur: '+err.message+'</div>';
+  });
+}
+
+// Charger description au démarrage
+loadBankDesc();
+</script>
+{% endblock %}

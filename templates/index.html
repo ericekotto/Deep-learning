@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Deep Learning TP — Accueil{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="hero">
+    <h1>Intelligence Artificielle 2 : Deep Learning</h1>
+    <p>Travaux Pratiques — Réseaux de Neurones & Deep Learning · Université de Yaoundé I · DIPES 2 (4ème année S2) · 2025-2026</p>
+    <div class="hero-tags">
+      <span class="tag">🎓 Dr. Stéphane C.K. TÉKOUABOU</span>
+      <span class="tag">📊 41 188 instances</span>
+      <span class="tag">👗 70 000 images</span>
+      <span class="tag">🤖 10 algorithmes</span>
+      <span class="tag">🧠 3 réseaux profonds</span>
+    </div>
+  </div>
+
+  <div class="card-grid cols2" style="margin-top:2rem">
+    <a href="/bank" style="text-decoration:none">
+      <div class="card" style="cursor:pointer;transition:transform .2s,box-shadow .2s" 
+           onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 32px rgba(59,130,246,.3)'"
+           onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div class="card-title">🏦 Partie 1 & 2 — Bank Telemarketing</div>
+        <p style="color:var(--text2);font-size:.9rem;line-height:1.7;margin-bottom:1.2rem">
+          Analyse complète du dataset Bank Marketing UCI. Exploration des données, 
+          prétraitement, modèles classiques (SVM, KNN, DT, RF, GB, ANN...) et 
+          réseaux de neurones pour prédire la souscription d'un produit bancaire.
+        </p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-blue">41 188 instances</span>
+          <span class="badge badge-green">10 modèles</span>
+          <span class="badge badge-purple">21 features</span>
+          <span class="badge badge-yellow">Classification binaire</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="/fashion" style="text-decoration:none">
+      <div class="card" style="cursor:pointer;transition:transform .2s,box-shadow .2s"
+           onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 32px rgba(139,92,246,.3)'"
+           onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div class="card-title" style="color:#a78bfa">👗 Partie 3 — Fashion MNIST Deep Learning</div>
+        <p style="color:var(--text2);font-size:.9rem;line-height:1.7;margin-bottom:1.2rem">
+          Classification d'images de vêtements avec des réseaux profonds. 
+          Comparaison de MLP, LeNet-5 et VGGNet sur 10 catégories d'articles 
+          (70 000 images 28×28 pixels).
+        </p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-purple">70 000 images</span>
+          <span class="badge badge-blue">3 architectures CNN</span>
+          <span class="badge badge-green">10 classes</span>
+          <span class="badge badge-red">28×28 pixels</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="card" style="margin-top:1.5rem">
+    <div class="card-title">📋 Objectifs du TP</div>
+    <div class="card-grid cols3" style="gap:1rem">
+      <div style="background:var(--bg3);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">📊</div>
+        <div style="font-weight:600;color:var(--text);margin-bottom:.3rem">Analyse des données</div>
+        <div style="font-size:.83rem;color:var(--text2)">Exploration statistique, corrélations, distributions, variables importantes</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">🤖</div>
+        <div style="font-weight:600;color:var(--text);margin-bottom:.3rem">Modèles classiques</div>
+        <div style="font-size:.83rem;color:var(--text2)">SVM, KNN, DT, NB, LR, ANN, RF, Bagging, GB, AdaBoost avec validation croisée</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">🧠</div>
+        <div style="font-weight:600;color:var(--text);margin-bottom:.3rem">Réseaux profonds</div>
+        <div style="font-size:.83rem;color:var(--text2)">MLP, LeNet-5, VGGNet — entraînement, évaluation et simulation en temps réel</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
